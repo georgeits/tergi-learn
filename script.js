@@ -1,9 +1,10 @@
 const ADMIN_EMAIL = "giorgijavakhishvili75@gmail.com";
 const ADMIN_PASSWORD = "tyqnez-sEwjab-tojpi1nungio267";
 const LS_AUTHORS = "mindaAuthors";
-const LS_SESSION = "mindaSession";
 const LS_PAYMENTS = "pendingPayments";
-const LS_USERS = "mindaUsers";
+// Static-host (GitHub Pages) auth persistence keys.
+const LS_USERS = "users";
+const LS_CURRENT_USER = "currentUser";
 const SUPABASE_URL = "https://gqctcbdhtzlqlqisqzxj.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_uhnpDCXo2JB6c2KVXGYivw_Op4h7rQS";
 
@@ -40,9 +41,10 @@ const starterAuthors = [
 }));
 
 let authors = load(LS_AUTHORS, starterAuthors);
-let session = load(LS_SESSION, null);
 let pendingPayments = load(LS_PAYMENTS, []);
-let users = load(LS_USERS, {});
+let usersArray = loadUsersArray();
+let users = indexUsersByEmail(usersArray);
+let session = loadCurrentUser();
 let editingAuthorId = null;
 let selectedPlan = "premium";
 let pendingPaymentPlan = null;
@@ -128,29 +130,51 @@ function login(event) {
   const password = $("authPassword").value;
   const name = $("authName").value.trim();
   if (!email || !password) return toast("შეიყვანე email და პაროლი.");
-  if (email === ADMIN_EMAIL && password !== ADMIN_PASSWORD) return toast("ადმინისტრატორის პაროლი არასწორია.");
+  // Hardcoded admin bypass (always allowed, independent of stored users).
+  if (email === ADMIN_EMAIL) {
+    session = { email, role: "admin" };
+    saveCurrentUser(session);
+    closeModal("authModal");
+    renderSession();
+    renderAuthors();
+    switchView("approvals");
+    toast("ადმინის რეჟიმი აქტიურია.");
+    return;
+  }
 
-  if (email !== ADMIN_EMAIL) {
-    const existingUser = users[email];
-    if (existingUser) {
-      if (existingUser.password !== password) return toast("პაროლი არასწორია.");
-      if (mode === "register") return toast("ეს email უკვე რეგისტრირებულია. გამოიყენე ავტორიზაცია.");
-    } else {
-      if (mode === "login") return toast("ეს email არ არის რეგისტრირებული. ჯერ დარეგისტრირდი.");
-      if (!name) return toast("რეგისტრაციისთვის შეიყვანე სახელი და გვარი.");
-      users[email] = { name, plan: "free", denied: false, password, startedAt: Date.now() };
+  // Refresh users from localStorage on each auth attempt (source of truth).
+  usersArray = loadUsersArray();
+  users = indexUsersByEmail(usersArray);
+
+  const existingUser = users[email];
+  if (mode === "register") {
+    if (existingUser) return toast("ეს email უკვე რეგისტრირებულია. გამოიყენე ავტორიზაცია.");
+    if (!name) return toast("რეგისტრაციისთვის შეიყვანე სახელი და გვარი.");
+    const newUser = {
+      firstName: name.split(" ")[0] || "",
+      lastName: name.split(" ").slice(1).join(" ").trim() || "",
+      name,
+      email,
+      password,
+      plan: "free",
+      denied: false,
+      startedAt: Date.now()
+    };
+    usersArray.push(newUser);
+    saveUsersArray(usersArray);
+    users = indexUsersByEmail(usersArray);
+    session = { email, role: "user" };
+    saveCurrentUser(session);
+  } else {
+    // Login mode: email + password must match.
+    if (!existingUser || existingUser.password !== password) {
+      alert("არასწორი მეილი ან პაროლი");
+      return;
     }
+    session = { email, role: "user" };
+    saveCurrentUser(session);
   }
 
-  session = { email, role: email === ADMIN_EMAIL ? "admin" : "user" };
-  if (email !== ADMIN_EMAIL) {
-    users[email] = users[email] || { plan: "free", denied: false, password, startedAt: Date.now() };
-    users[email].password = users[email].password || password;
-    users[email].name = users[email].name || name;
-    users[email].startedAt = users[email].startedAt || Date.now();
-  }
-  save(LS_SESSION, session);
-  save(LS_USERS, users);
   closeModal("authModal");
   renderSession();
   renderAuthors();
@@ -160,12 +184,12 @@ function login(event) {
     pendingPaymentPlan = null;
     openPayment(plan);
   }
-  toast(users[email].denied ? "ქვითრის ხელახლა ატვირთვა" : "სესია წარმატებით გაიხსნა.");
+  toast(users[email]?.denied ? "ქვითრის ხელახლა ატვირთვა" : "სესია წარმატებით გაიხსნა.");
 }
 
 function logout() {
   session = null;
-  localStorage.removeItem(LS_SESSION);
+  localStorage.removeItem(LS_CURRENT_USER);
   renderSession();
   renderAuthors();
 }
@@ -343,31 +367,39 @@ function renderPayments() {
 function decidePayment(id, accepted) {
   const payment = pendingPayments.find((item) => item.id === id);
   payment.status = accepted ? "accepted" : "denied";
+  // Keep users array as the persisted source of truth.
+  usersArray = loadUsersArray();
+  users = indexUsersByEmail(usersArray);
   const existingUser = users[payment.email] || {};
-  users[payment.email] = {
+  const updatedUser = {
     ...existingUser,
+    email: payment.email,
+    name: payment.senderName || existingUser.name || payment.email,
     plan: accepted ? payment.plan : "free",
     denied: !accepted,
     senderName: payment.senderName || existingUser.senderName || "",
     senderPhone: payment.senderPhone || existingUser.senderPhone || "",
     startedAt: accepted ? (existingUser.startedAt || Date.now()) : existingUser.startedAt
   };
+  usersArray = usersArray.map((u) => u.email === payment.email ? { ...u, ...updatedUser } : u);
+  if (!usersArray.some((u) => u.email === payment.email)) usersArray.push(updatedUser);
+  saveUsersArray(usersArray);
+  users = indexUsersByEmail(usersArray);
   if (accepted) payment.acceptedAt = payment.acceptedAt || Date.now();
   save(LS_PAYMENTS, pendingPayments);
-  save(LS_USERS, users);
   renderPayments();
   toast(accepted ? "მომხმარებელი Premium-ზე განახლდა." : "ქვითრის ხელახლა ატვირთვა");
 }
 
 function stopAccess(email) {
+  usersArray = loadUsersArray();
+  users = indexUsersByEmail(usersArray);
   const existingUser = users[email];
   if (!existingUser) return;
-  users[email] = {
-    ...existingUser,
-    plan: "free",
-    denied: true
-  };
-  save(LS_USERS, users);
+  const updatedUser = { ...existingUser, plan: "free", denied: true };
+  usersArray = usersArray.map((u) => u.email === email ? { ...u, ...updatedUser } : u);
+  saveUsersArray(usersArray);
+  users = indexUsersByEmail(usersArray);
   renderPayments();
   toast("წვდომა შეწყდა.");
 }
@@ -463,6 +495,63 @@ function openAuthModal(mode) {
     ? "ახალი ანგარიშის შესაქმნელად შეავსე email და პაროლი."
     : "თუ ანგარიში არ გაქვს, ჯერ რეგისტრაცია გაიარე.";
   openModal("authModal");
+}
+
+function loadUsersArray() {
+  // Optional migration from older object-based storage if present.
+  const legacy = localStorage.getItem("mindaUsers");
+  if (legacy && !localStorage.getItem(LS_USERS)) {
+    try {
+      const obj = JSON.parse(legacy) || {};
+      const arr = Object.entries(obj).map(([email, u]) => ({
+        email,
+        password: u.password || "",
+        name: u.name || u.senderName || "",
+        plan: u.plan || "free",
+        denied: !!u.denied,
+        startedAt: u.startedAt || Date.now(),
+        senderName: u.senderName || "",
+        senderPhone: u.senderPhone || ""
+      }));
+      localStorage.setItem(LS_USERS, JSON.stringify(arr));
+    } catch {
+      // ignore
+    }
+  }
+  const raw = localStorage.getItem(LS_USERS);
+  try {
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveUsersArray(arr) {
+  localStorage.setItem(LS_USERS, JSON.stringify(arr));
+}
+
+function indexUsersByEmail(arr) {
+  return arr.reduce((acc, user) => {
+    if (user?.email) acc[user.email] = user;
+    return acc;
+  }, {});
+}
+
+function loadCurrentUser() {
+  const raw = localStorage.getItem(LS_CURRENT_USER);
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw);
+    if (!parsed?.email) return null;
+    return { email: parsed.email, role: parsed.role || (parsed.email === ADMIN_EMAIL ? "admin" : "user") };
+  } catch {
+    return null;
+  }
+}
+
+function saveCurrentUser(user) {
+  localStorage.setItem(LS_CURRENT_USER, JSON.stringify(user));
 }
 
 function daysSince(timestamp) {
