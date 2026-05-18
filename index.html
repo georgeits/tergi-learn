@@ -106,6 +106,13 @@
       </div>
       <div class="topbar-actions">
         <input id="searchInput" type="search" placeholder="ძიება ავტორების, წიგნების ან თავების მიხედვით">
+        <div class="profile-chip hidden" id="profileChip">
+          <span id="profileInitial">მ</span>
+          <div>
+            <strong id="profileName">მომხმარებელი</strong>
+            <small id="profilePlan">საბაზისო</small>
+          </div>
+        </div>
         <button class="btn btn-primary admin-only hidden" id="newAuthorButton">+ ახალი ავტორი</button>
         <button class="btn btn-outline" id="authButton">ავტორიზაცია</button>
       </div>
@@ -181,6 +188,7 @@
       <button class="icon-close" data-close="authModal">×</button>
       <h2>ავტორიზაცია</h2>
       <form id="authForm" class="form-grid">
+        <label class="hidden" id="authNameLabel">სახელი და გვარი<input id="authName"></label>
         <label>Email<input id="authEmail" type="email" required></label>
         <label>Password<input id="authPassword" type="password" required></label>
         <button class="btn btn-primary" id="authSubmit" type="submit">შესვლა</button>
@@ -200,9 +208,10 @@
     <section class="modal-card">
       <button class="icon-close" data-close="payModal">×</button>
       <h2>გამოწერის გადახდა</h2>
-      <p class="bank-box">საქართველოს ბანკი (BOG): <strong>GE928G0000000612371503</strong></p>
+      <p class="bank-box">საქართველოს ბანკის ანგარიში: <strong>GE92BG0000000612371503</strong><span id="payInstruction">დარიცხეთ არჩეული პაკეტის შესაბამისი თანხა.</span></p>
       <form id="payForm" class="form-grid">
         <label>გადამხდელის სახელი და გვარი<input id="senderName" required></label>
+        <label>ტელეფონის ნომერი (სურვილისამებრ)<input id="senderPhone" type="tel"></label>
         <label>ატვირთეთ ქვითრის ფოტო (Screenshot)<input id="receiptFile" type="file" accept="image/*" required></label>
         <button class="btn btn-primary" type="submit">გაგზავნა დასადასტურებლად</button>
       </form>
@@ -233,11 +242,15 @@
     window.openLandingAuth = function(mode) {
       const modal = document.getElementById("authModal");
       const form = document.getElementById("authForm");
+      const nameLabel = document.getElementById("authNameLabel");
+      const nameInput = document.getElementById("authName");
       const submit = document.getElementById("authSubmit");
       const hint = document.getElementById("authHint");
       if (!modal) return;
       window.authMode = mode;
       if (form) form.reset();
+      if (nameLabel) nameLabel.classList.toggle("hidden", mode !== "register");
+      if (nameInput) nameInput.required = mode === "register";
       if (submit) submit.textContent = mode === "register" ? "რეგისტრაცია" : "შესვლა";
       if (hint) {
         hint.textContent = mode === "register"

@@ -46,6 +46,37 @@ button { cursor: pointer; }
 .topbar input {
   width: min(430px, 42vw); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: #fff;
 }
+.profile-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 180px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  padding: 8px 10px;
+}
+.profile-chip span {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--burgundy);
+  color: #fff;
+  font-weight: 900;
+}
+.profile-chip strong,
+.profile-chip small {
+  display: block;
+  max-width: 170px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.profile-chip strong { color: var(--navy); font-size: 14px; }
+.profile-chip small { color: var(--muted); font-size: 12px; }
 .hamburger { display: none; border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 10px 12px; }
 .btn {
   border: 0; border-radius: 10px; padding: 11px 16px; font-weight: 800; transition: .2s;
@@ -304,7 +335,8 @@ input, textarea {
   width: 100%; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); padding: 12px 13px;
 }
 textarea { resize: vertical; }
-.bank-box { background: var(--soft); color: var(--navy); border-left: 4px solid var(--burgundy); border-radius: 10px; padding: 14px; }
+.bank-box { display: grid; gap: 6px; background: var(--soft); color: var(--navy); border-left: 4px solid var(--burgundy); border-radius: 10px; padding: 14px; }
+.bank-box span { color: var(--muted); line-height: 1.45; }
 .status-text { color: var(--burgundy); font-weight: 800; }
 
 .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
@@ -324,7 +356,7 @@ textarea { resize: vertical; }
 .payment-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .account-card {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: 92px 1fr auto;
   gap: 12px;
   align-items: center;
   padding: 16px;
@@ -333,6 +365,7 @@ textarea { resize: vertical; }
   border-radius: 12px;
   box-shadow: var(--shadow);
 }
+.account-card img { width: 92px; height: 72px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); }
 .account-card h3 { margin: 0 0 6px; color: var(--navy); font-size: 16px; }
 .account-card p { margin: 0; color: var(--muted); font-size: 14px; }
 .empty { color: var(--muted); }
@@ -355,13 +388,29 @@ textarea { resize: vertical; }
   .topbar { align-items: flex-start; flex-direction: column; }
   .topbar-actions { width: 100%; flex-wrap: wrap; }
   .topbar input { width: 100%; }
+  .profile-chip { flex: 1 1 180px; min-width: 0; }
   .author-grid, .pricing-grid, .hero-panel, .stats-grid { grid-template-columns: repeat(2, 1fr); }
-  .landing-header, .landing-nav { align-items: flex-start; flex-direction: column; }
+  .landing-header { align-items: stretch; flex-direction: column; gap: 10px; min-height: auto; padding: 10px 16px; }
+  .landing-brand { font-size: 17px; }
+  .landing-brand .brand-mark { width: 34px; height: 34px; border-radius: 8px; }
+  .landing-nav { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .landing-nav a,
+  .landing-nav .btn { min-height: 38px; padding: 9px 10px; font-size: 13px; text-align: center; }
   .landing-hero, .feature-grid { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 620px) {
   main, .topbar { padding-left: 16px; padding-right: 16px; }
-  .author-grid, .pricing-grid, .hero-panel, .stats-grid, .two-col, .repeat-row, .payment-card { grid-template-columns: 1fr; }
+  .topbar { gap: 12px; min-height: auto; padding-top: 12px; padding-bottom: 12px; }
+  .topbar-actions .btn { flex: 1 1 auto; }
+  .profile-chip { flex: 1 1 100%; }
+  .profile-chip strong,
+  .profile-chip small { max-width: calc(100vw - 104px); }
+  .author-grid, .pricing-grid, .hero-panel, .stats-grid, .two-col, .repeat-row, .payment-card, .account-card { grid-template-columns: 1fr; }
+  .landing-main { width: min(100% - 24px, 1180px); }
+  .landing-hero { min-height: auto; padding: 34px 0; }
+  .landing-hero h1 { font-size: 34px; }
+  .landing-hero p { font-size: 16px; line-height: 1.55; }
+  .landing-section { padding: 44px 0; }
   .landing-hero, .feature-grid { grid-template-columns: 1fr; }
   .section-head { align-items: flex-start; flex-direction: column; }
 }

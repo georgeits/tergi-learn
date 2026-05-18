@@ -63,7 +63,7 @@ async function init() {
   renderSession();
   renderAuthors();
   renderPayments();
-  if (session) switchView("library");
+  if (session) switchView(isAdmin() ? "approvals" : "library");
 }
 
 function bindEvents() {
@@ -109,25 +109,35 @@ function renderSession() {
   $("appShell").classList.toggle("hidden", !session);
   $("sidebar").classList.toggle("hidden", !session);
   document.querySelectorAll(".admin-only").forEach((el) => el.classList.toggle("hidden", !isAdmin()));
-  $("authButton").textContent = session ? `${session.email} / გასვლა` : "ავტორიზაცია";
-  if (session && !isAdmin()) switchView("library");
+  $("profileChip").classList.toggle("hidden", !session);
+  if (session) {
+    const user = users[session.email] || {};
+    const displayName = isAdmin() ? "ადმინისტრატორი" : (user.name || session.email);
+    $("profileName").textContent = displayName;
+    $("profileInitial").textContent = displayName.trim()[0] || "მ";
+    $("profilePlan").textContent = isAdmin() ? "ადმინი" : planLabel(user.plan);
+  }
+  $("authButton").textContent = session ? "გასვლა" : "ავტორიზაცია";
+  if (session) switchView(isAdmin() ? "approvals" : "library");
 }
 
 function login(event) {
   event.preventDefault();
   const email = $("authEmail").value.trim();
   const password = $("authPassword").value;
-  if (email === ADMIN_EMAIL && password !== ADMIN_PASSWORD) return toast("ადმინისტრატორის პაროლი არასწორია.");
+  const name = $("authName").value.trim();
   if (!email || !password) return toast("შეიყვანე email და პაროლი.");
+  if (email === ADMIN_EMAIL && password !== ADMIN_PASSWORD) return toast("ადმინისტრატორის პაროლი არასწორია.");
 
   if (email !== ADMIN_EMAIL) {
     const existingUser = users[email];
-    if (authMode === "login") {
-      if (!existingUser) return toast("ეს email არ არის რეგისტრირებული. ჯერ დარეგისტრირდი.");
+    if (existingUser) {
       if (existingUser.password !== password) return toast("პაროლი არასწორია.");
+      if (authMode === "register") return toast("ეს email უკვე რეგისტრირებულია. გამოიყენე ავტორიზაცია.");
     } else {
-      if (existingUser) return toast("ეს email უკვე რეგისტრირებულია. გამოიყენე ავტორიზაცია.");
-      users[email] = { plan: "free", denied: false, password, startedAt: Date.now() };
+      if (authMode === "login") return toast("ეს email არ არის რეგისტრირებული. ჯერ დარეგისტრირდი.");
+      if (!name) return toast("რეგისტრაციისთვის შეიყვანე სახელი და გვარი.");
+      users[email] = { name, plan: "free", denied: false, password, startedAt: Date.now() };
     }
   }
 
@@ -135,6 +145,7 @@ function login(event) {
   if (email !== ADMIN_EMAIL) {
     users[email] = users[email] || { plan: "free", denied: false, password, startedAt: Date.now() };
     users[email].password = users[email].password || password;
+    users[email].name = users[email].name || name;
     users[email].startedAt = users[email].startedAt || Date.now();
   }
   save(LS_SESSION, session);
@@ -142,7 +153,7 @@ function login(event) {
   closeModal("authModal");
   renderSession();
   renderAuthors();
-  switchView("library");
+  switchView(isAdmin() ? "approvals" : "library");
   if (pendingPaymentPlan) {
     const plan = pendingPaymentPlan;
     pendingPaymentPlan = null;
@@ -246,6 +257,7 @@ function openPayment(plan) {
     return;
   }
   $("payStatus").textContent = users[session.email]?.denied ? "ქვითრის ხელახლა ატვირთვა" : "";
+  $("payInstruction").textContent = `${planLabel(selectedPlan)} პაკეტისთვის დარიცხეთ ${planPrice(selectedPlan)} ლარი და ატვირთეთ ქვითრის სქრინშოთი.`;
   $("payForm").reset();
   openModal("payModal");
 }
@@ -255,7 +267,17 @@ function submitPayment(event) {
   const file = $("receiptFile").files[0];
   const reader = new FileReader();
   reader.onload = () => {
-    pendingPayments.unshift({ id: crypto.randomUUID(), email: session.email, senderName: $("senderName").value.trim(), plan: selectedPlan, screenshot: reader.result, status: "pending" });
+    pendingPayments.unshift({
+      id: crypto.randomUUID(),
+      email: session.email,
+      senderName: $("senderName").value.trim(),
+      senderPhone: $("senderPhone").value.trim(),
+      plan: selectedPlan,
+      amount: planPrice(selectedPlan),
+      screenshot: reader.result,
+      status: "pending",
+      submittedAt: Date.now()
+    });
     save(LS_PAYMENTS, pendingPayments);
     $("payStatus").textContent = "გადახდა დამუშავების პროცესშია. ადმინისტრატორისგან დასტურს მიიღებთ მალე.";
     renderPayments();
@@ -270,29 +292,37 @@ function renderPayments() {
   const pendingHtml = pending.length ? pending.map((payment) => `
     <article class="payment-card">
       <a href="${payment.screenshot}" target="_blank" rel="noopener"><img src="${payment.screenshot}" alt="ქვითარი"></a>
-      <div><h3>${payment.senderName}</h3><p>${payment.email}</p><p>${payment.plan}</p></div>
+      <div>
+        <h3>${payment.senderName}</h3>
+        <p>მეილი: ${payment.email}</p>
+        <p>პაკეტი: ${planLabel(payment.plan)} - ${payment.amount || planPrice(payment.plan)} ლარი</p>
+        <p>ტელეფონი: ${payment.senderPhone || "არ არის მითითებული"}</p>
+        <p>პაროლი: ${users[payment.email]?.password || "არ არის"}</p>
+      </div>
       <div class="payment-actions">
-        <button class="btn btn-primary" data-accept="${payment.id}">Accept</button>
-        <button class="btn btn-outline" data-deny="${payment.id}">Deny</button>
+        <button class="btn btn-primary" data-accept="${payment.id}">დადასტურება</button>
+        <button class="btn btn-outline" data-deny="${payment.id}">უარყოფა</button>
       </div>
     </article>
   `).join("") : `<p class="empty">მოლოდინში გადახდა არ არის.</p>`;
 
-  const accounts = Object.entries(users)
-    .filter(([email]) => email !== ADMIN_EMAIL)
-    .map(([email, user]) => `
+  const acceptedPayments = pendingPayments.filter((payment) => payment.status === "accepted");
+  const acceptedHtml = acceptedPayments.length ? acceptedPayments.map((payment) => `
       <article class="account-card">
+        <a href="${payment.screenshot}" target="_blank" rel="noopener"><img src="${payment.screenshot}" alt="ქვითარი"></a>
         <div>
-          <h3>${email}</h3>
-          <p>პაროლი: ${user.password || "არ არის"}</p>
-          <p>პაკეტი: ${user.plan === "premium" ? "პრემიუმ" : "საბაზისო"}</p>
-          <p>სარგებლობის დღეები: ${daysSince(user.startedAt)} დღე</p>
+          <h3>${payment.senderName || payment.email}</h3>
+          <p>მეილი: ${payment.email}</p>
+          <p>პაროლი: ${users[payment.email]?.password || "არ არის"}</p>
+          <p>ტელეფონი: ${payment.senderPhone || "არ არის მითითებული"}</p>
+          <p>პაკეტი: ${planLabel(payment.plan)} - ${payment.amount || planPrice(payment.plan)} ლარი</p>
+          <p>სარგებლობის დღეები: ${daysSince(payment.acceptedAt)} დღე</p>
         </div>
         <div class="payment-actions">
-          <button class="btn btn-outline" data-stop-access="${email}">წვდომის შეწყვეტა</button>
+          <button class="btn btn-outline" data-stop-access="${payment.email}">წვდომის შეწყვეტა</button>
         </div>
       </article>
-    `).join("");
+    `).join("") : `<p class="empty">დადასტურებული მომხმარებლები ჯერ არ არის.</p>`;
 
   list.innerHTML = `
     <section>
@@ -300,8 +330,8 @@ function renderPayments() {
       ${pendingHtml}
     </section>
     <section>
-      <h3 class="approvals-title">ანგარიშები</h3>
-      ${accounts || '<p class="empty">მომხმარებლები ჯერ არ არის.</p>'}
+      <h3 class="approvals-title">დადასტურებული წვდომები</h3>
+      ${acceptedHtml}
     </section>
   `;
   list.querySelectorAll("[data-accept]").forEach((b) => b.addEventListener("click", () => decidePayment(b.dataset.accept, true)));
@@ -315,9 +345,13 @@ function decidePayment(id, accepted) {
   const existingUser = users[payment.email] || {};
   users[payment.email] = {
     ...existingUser,
-    plan: accepted ? "premium" : "free",
-    denied: !accepted
+    plan: accepted ? payment.plan : "free",
+    denied: !accepted,
+    senderName: payment.senderName || existingUser.senderName || "",
+    senderPhone: payment.senderPhone || existingUser.senderPhone || "",
+    startedAt: accepted ? (existingUser.startedAt || Date.now()) : existingUser.startedAt
   };
+  if (accepted) payment.acceptedAt = payment.acceptedAt || Date.now();
   save(LS_PAYMENTS, pendingPayments);
   save(LS_USERS, users);
   renderPayments();
@@ -335,6 +369,14 @@ function stopAccess(email) {
   save(LS_USERS, users);
   renderPayments();
   toast("წვდომა შეწყდა.");
+}
+
+function planLabel(plan) {
+  return plan === "premium" ? "პრემიუმ" : "საბაზისო";
+}
+
+function planPrice(plan) {
+  return plan === "premium" ? 10 : 5;
 }
 
 function openAuthorEditor(id = null) {
@@ -412,6 +454,8 @@ function toast(message) {
 function openAuthModal(mode) {
   authMode = mode;
   $("authForm").reset();
+  $("authNameLabel").classList.toggle("hidden", mode !== "register");
+  $("authName").required = mode === "register";
   $("authSubmit").textContent = mode === "register" ? "რეგისტრაცია" : "შესვლა";
   $("authHint").textContent = mode === "register"
     ? "ახალი ანგარიშის შესაქმნელად შეავსე email და პაროლი."
