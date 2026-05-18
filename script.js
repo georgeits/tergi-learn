@@ -123,6 +123,7 @@ function renderSession() {
 
 function login(event) {
   event.preventDefault();
+  const mode = window.authMode || authMode;
   const email = $("authEmail").value.trim();
   const password = $("authPassword").value;
   const name = $("authName").value.trim();
@@ -133,9 +134,9 @@ function login(event) {
     const existingUser = users[email];
     if (existingUser) {
       if (existingUser.password !== password) return toast("პაროლი არასწორია.");
-      if (authMode === "register") return toast("ეს email უკვე რეგისტრირებულია. გამოიყენე ავტორიზაცია.");
+      if (mode === "register") return toast("ეს email უკვე რეგისტრირებულია. გამოიყენე ავტორიზაცია.");
     } else {
-      if (authMode === "login") return toast("ეს email არ არის რეგისტრირებული. ჯერ დარეგისტრირდი.");
+      if (mode === "login") return toast("ეს email არ არის რეგისტრირებული. ჯერ დარეგისტრირდი.");
       if (!name) return toast("რეგისტრაციისთვის შეიყვანე სახელი და გვარი.");
       users[email] = { name, plan: "free", denied: false, password, startedAt: Date.now() };
     }
@@ -453,6 +454,7 @@ function toast(message) {
 
 function openAuthModal(mode) {
   authMode = mode;
+  window.authMode = mode;
   $("authForm").reset();
   $("authNameLabel").classList.toggle("hidden", mode !== "register");
   $("authName").required = mode === "register";

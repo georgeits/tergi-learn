@@ -261,11 +261,23 @@
       modal.classList.remove("hidden");
     };
 
-    document.getElementById("landingLogin")?.addEventListener("click", () => window.openLandingAuth("login"));
-    document.getElementById("landingRegister")?.addEventListener("click", () => window.openLandingAuth("register"));
-    document.getElementById("heroRegister")?.addEventListener("click", () => window.openLandingAuth("register"));
+    // Fallback close handler (works even if script.js fails to load)
+    document.querySelectorAll("[data-close]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const id = button.dataset.close;
+        document.getElementById(id)?.classList.add("hidden");
+      });
+    });
+
+    document.getElementById("landingLogin")?.addEventListener("click", () => (window.openAuthModal || window.openLandingAuth)("login"));
+    document.getElementById("landingRegister")?.addEventListener("click", () => (window.openAuthModal || window.openLandingAuth)("register"));
+    document.getElementById("heroRegister")?.addEventListener("click", () => (window.openAuthModal || window.openLandingAuth)("register"));
     document.querySelectorAll(".landing-subscribe").forEach((button) => {
-      button.addEventListener("click", () => window.openLandingAuth("login"));
+      button.addEventListener("click", () => {
+        const plan = button.dataset.plan || "premium";
+        if (window.openPayment) return window.openPayment(plan);
+        return (window.openAuthModal || window.openLandingAuth)("login");
+      });
     });
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
