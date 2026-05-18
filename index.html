@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="ka">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>თერგი | ბიბლიოთეკა</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="landing-shell" id="landingShell">
+    <header class="landing-header">
+      <a class="landing-brand" href="#">
+        <span class="brand-mark">თ</span>
+        <span>თერგი</span>
+      </a>
+      <nav class="landing-nav">
+        <a href="#features">შესაძლებლობები</a>
+        <a href="#landingPricing">ტარიფები</a>
+        <button class="btn btn-outline" id="landingLogin">ავტორიზაცია</button>
+        <button class="btn btn-primary" id="landingRegister">რეგისტრაცია</button>
+      </nav>
+    </header>
+
+    <main class="landing-main">
+      <section class="landing-hero">
+        <div>
+          <p class="eyebrow">ქართული ლიტერატურა აბიტურიენტებისთვის</p>
+          <h1>ყველაფერი ქართული ლიტერატურის სრულყოფილად გასაგებად, ერთ სივრცეში.</h1>
+          <p>თერგი გაწვდით დეტალურ ბიოგრაფიებს, თავებად დაყოფილ შინაარსებს, პერსონაჟთა დახასიათებებს, ანალიზებს და ტესტებს ერთ მოწესრიგებულ სასწავლო სივრცეში.</p>
+          <div class="landing-actions">
+            <button class="btn btn-primary" id="heroRegister">რეგისტრაცია</button>
+            <a class="btn btn-outline" href="#landingPricing">იხილე ტარიფები</a>
+          </div>
+        </div>
+        <aside class="landing-metrics">
+          <article><strong>26+</strong><span>ავტორი და ნაწარმოები</span></article>
+          <article><strong>4</strong><span>სასწავლო მიმართულება</span></article>
+          <article><strong>24/7</strong><span>წვდომა მასალებზე</span></article>
+        </aside>
+      </section>
+
+      <section class="landing-section" id="features">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">რას მიიღებ</p>
+            <h2>მომზადება სტრუქტურირებულად და პროფესიონალურად</h2>
+          </div>
+        </div>
+        <div class="feature-grid">
+          <article><h3>ღრმა ანალიზი</h3><p>ნაწარმოების თემა, იდეა და საკვანძო საკითხების ახსნა.</p></article>
+          <article><h3>პერსონაჟთა სამყარო</h3><p>სრული დახასიათებები, ურთიერთობები და როლები ტექსტში.</p></article>
+          <article><h3>ქვიზები და ტესტები</h3><p>სწრაფი ტესტები ცოდნის შესამოწმებლად და გასამყარებლად.</p></article>
+          <article><h3>კონსპექტები და გეგმები</h3><p>მოკლე შინაარსები, გეგმები და საკვანძო პუნქტების მიმოხილვა.</p></article>
+        </div>
+      </section>
+
+      <section class="landing-section" id="landingPricing">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">ტარიფები</p>
+            <h2>აირჩიე შენთვის შესაფერისი სასწავლო პაკეტი</h2>
+          </div>
+        </div>
+        <div class="pricing-grid">
+          <article class="price-card">
+            <h3>საბაზისო გეგმა</h3>
+            <p>ძირითადი რესურსები ყოველდღიური სწავლისთვის.</p>
+            <div class="price"><span>5</span>₾ / თვე</div>
+            <ul><li>დეტალური ბიოგრაფიები</li><li>თავებად დაყოფილი შინაარსები</li><li>პერსონაჟთა დახასიათებები</li><li>შესავალი ანალიზი</li></ul>
+            <button class="btn btn-primary landing-subscribe" data-plan="basic">გამოწერა</button>
+          </article>
+          <article class="price-card premium">
+            <div class="badge">პოპულარული</div>
+            <h3>პრემიუმ გეგმა</h3>
+            <p>სრული წვდომა, ტესტები და პროგრესის მართვა.</p>
+            <div class="price"><span>10</span>₾ / თვე</div>
+            <ul><li>საბაზისო პაკეტის ყველა რესურსი</li><li>ინტერაქტიული ქვიზები</li><li>პერსონალიზებული ტესტირება</li><li>პრიორიტეტული მხარდაჭერა</li></ul>
+            <button class="btn btn-burgundy landing-subscribe" data-plan="premium">გამოწერა</button>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="landing-footer">© 2026 თერგი. ყველა უფლება დაცულია.</footer>
+  </div>
+
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#" data-view="library">
+      <span class="brand-mark">თ</span>
+      <span>თერგი</span>
+    </a>
+    <nav class="side-nav" aria-label="მთავარი ნავიგაცია">
+      <button class="nav-link" data-view="dashboard">Dashboard</button>
+      <button class="nav-link active" data-view="library">ბიბლიოთეკა</button>
+      <button class="nav-link" data-view="pricing">ტარიფები</button>
+      <button class="nav-link admin-only hidden" data-view="approvals">🔔 გადახდების მართვა</button>
+    </nav>
+  </aside>
+
+  <div class="app-shell" id="appShell">
+    <header class="topbar">
+      <button class="hamburger" id="menuButton" aria-label="მენიუს გახსნა">☰</button>
+      <div>
+        <p class="eyebrow">2026 სასწავლო პროგრამა</p>
+        <h1 id="viewTitle">ბიბლიოთეკა</h1>
+      </div>
+      <div class="topbar-actions">
+        <input id="searchInput" type="search" placeholder="ძიება ავტორების, წიგნების ან თავების მიხედვით">
+        <button class="btn btn-primary admin-only hidden" id="newAuthorButton">+ ახალი ავტორი</button>
+        <button class="btn btn-outline" id="authButton">ავტორიზაცია</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="view hidden" id="dashboardView">
+        <div class="hero-panel">
+          <div>
+            <p class="eyebrow">აკადემიური პლატფორმა</p>
+            <h2>ქართული ლიტერატურის მოსამზადებელი სივრცე</h2>
+            <p>თერგი აერთიანებს ავტორებს, ნაწარმოებებს, თავებად დაყოფილ შინაარსებს, პერსონაჟებსა და ანალიზს.</p>
+          </div>
+          <div class="stats-grid">
+            <article><strong>26+</strong><span>ავტორი</span></article>
+            <article><strong>4</strong><span>სასწავლო ბლოკი</span></article>
+            <article><strong>24/7</strong><span>წვდომა</span></article>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="libraryView">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">ბიბლიოთეკა</p>
+            <h2>ავტორები და ნაწარმოებები</h2>
+          </div>
+          <p class="muted">აირჩიეთ ავტორი, შემდეგ გახსენით ნაწარმოები და იმუშავეთ ჩანართებით.</p>
+        </div>
+        <div class="author-grid" id="authorGrid"></div>
+      </section>
+
+      <section class="view hidden" id="pricingView">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">ტარიფები</p>
+            <h2>აირჩიეთ სასწავლო პაკეტი</h2>
+          </div>
+        </div>
+        <div class="pricing-grid">
+          <article class="price-card">
+            <h3>საბაზისო</h3>
+            <p>ძირითადი მასალები ყოველდღიური სწავლისთვის.</p>
+            <div class="price"><span>5</span>₾ / თვე</div>
+            <ul><li>ბიოგრაფიები</li><li>შინაარსები</li><li>პერსონაჟები</li></ul>
+            <button class="btn btn-primary subscribe-button" data-plan="basic">გამოწერა</button>
+          </article>
+          <article class="price-card premium">
+            <div class="badge">პოპულარული</div>
+            <h3>პრემიუმ</h3>
+            <p>სრული წვდომა ანალიზებზე, ქვიზებსა და ტესტირებაზე.</p>
+            <div class="price"><span>10</span>₾ / თვე</div>
+            <ul><li>ყველაფერი საბაზისოდან</li><li>ღრმა ანალიზი</li><li>ქვიზები და ტესტები</li></ul>
+            <button class="btn btn-burgundy subscribe-button" data-plan="premium">გამოწერა</button>
+          </article>
+        </div>
+      </section>
+
+      <section class="view hidden" id="approvalsView">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">ადმინისტრაცია</p>
+            <h2>გადახდების მართვა</h2>
+          </div>
+        </div>
+        <div class="payments-list" id="paymentsList"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal hidden" id="authModal">
+    <section class="modal-card">
+      <button class="icon-close" data-close="authModal">×</button>
+      <h2>ავტორიზაცია</h2>
+      <form id="authForm" class="form-grid">
+        <label>Email<input id="authEmail" type="email" required></label>
+        <label>Password<input id="authPassword" type="password" required></label>
+        <button class="btn btn-primary" id="authSubmit" type="submit">შესვლა</button>
+      </form>
+      <p class="muted" id="authHint"></p>
+    </section>
+  </div>
+
+  <div class="modal hidden" id="workModal">
+    <section class="modal-card wide">
+      <button class="icon-close" data-close="workModal">×</button>
+      <div id="workContent"></div>
+    </section>
+  </div>
+
+  <div class="modal hidden" id="payModal">
+    <section class="modal-card">
+      <button class="icon-close" data-close="payModal">×</button>
+      <h2>გამოწერის გადახდა</h2>
+      <p class="bank-box">საქართველოს ბანკი (BOG): <strong>GE928G0000000612371503</strong></p>
+      <form id="payForm" class="form-grid">
+        <label>გადამხდელის სახელი და გვარი<input id="senderName" required></label>
+        <label>ატვირთეთ ქვითრის ფოტო (Screenshot)<input id="receiptFile" type="file" accept="image/*" required></label>
+        <button class="btn btn-primary" type="submit">გაგზავნა დასადასტურებლად</button>
+      </form>
+      <p class="status-text" id="payStatus"></p>
+    </section>
+  </div>
+
+  <div class="modal hidden" id="editModal">
+    <section class="modal-card wide">
+      <button class="icon-close" data-close="editModal">×</button>
+      <h2 id="editTitle">ავტორის რედაქტირება</h2>
+      <form id="authorForm" class="form-grid two-col">
+        <label>ავტორი<input id="authorName" required></label>
+        <label>ფოტო<input id="authorPhoto" type="file" accept="image/*"></label>
+        <label class="full">ბიოგრაფია<textarea id="authorBio" rows="3"></textarea></label>
+        <label class="full">გეგმა<textarea id="authorOutline" rows="3"></textarea></label>
+        <div class="full editor-row"><h3>თავები</h3><button class="btn btn-outline" type="button" id="addChapter">+ თავი</button></div>
+        <div class="full" id="chapterEditor"></div>
+        <div class="full editor-row"><h3>პერსონაჟები</h3><button class="btn btn-outline" type="button" id="addCharacter">+ პერსონაჟი</button></div>
+        <div class="full" id="characterEditor"></div>
+        <button class="btn btn-primary full" type="submit">შენახვა</button>
+      </form>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="script.js"></script>
+</body>
+</html>
