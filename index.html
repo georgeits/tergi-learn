@@ -84,7 +84,7 @@
     <footer class="landing-footer">© 2026 თერგი. ყველა უფლება დაცულია.</footer>
   </div>
 
-  <aside class="sidebar" id="sidebar">
+  <aside class="sidebar hidden" id="sidebar">
     <a class="brand" href="#" data-view="library">
       <span class="brand-mark">თ</span>
       <span>თერგი</span>
@@ -97,7 +97,7 @@
     </nav>
   </aside>
 
-  <div class="app-shell" id="appShell">
+  <div class="app-shell hidden" id="appShell">
     <header class="topbar">
       <button class="hamburger" id="menuButton" aria-label="მენიუს გახსნა">☰</button>
       <div>
@@ -229,6 +229,32 @@
   </div>
 
   <div class="toast" id="toast"></div>
+  <script>
+    window.openLandingAuth = function(mode) {
+      const modal = document.getElementById("authModal");
+      const form = document.getElementById("authForm");
+      const submit = document.getElementById("authSubmit");
+      const hint = document.getElementById("authHint");
+      if (!modal) return;
+      window.authMode = mode;
+      if (form) form.reset();
+      if (submit) submit.textContent = mode === "register" ? "რეგისტრაცია" : "შესვლა";
+      if (hint) {
+        hint.textContent = mode === "register"
+          ? "ახალი ანგარიშის შესაქმნელად შეავსე email და პაროლი."
+          : "თუ ანგარიში არ გაქვს, ჯერ რეგისტრაცია გაიარე.";
+      }
+      document.querySelectorAll(".modal").forEach((item) => item.classList.add("hidden"));
+      modal.classList.remove("hidden");
+    };
+
+    document.getElementById("landingLogin")?.addEventListener("click", () => window.openLandingAuth("login"));
+    document.getElementById("landingRegister")?.addEventListener("click", () => window.openLandingAuth("register"));
+    document.getElementById("heroRegister")?.addEventListener("click", () => window.openLandingAuth("register"));
+    document.querySelectorAll(".landing-subscribe").forEach((button) => {
+      button.addEventListener("click", () => window.openLandingAuth("login"));
+    });
+  </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="script.js"></script>
 </body>
