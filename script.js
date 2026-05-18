@@ -45,6 +45,7 @@ let pendingPayments = load(LS_PAYMENTS, []);
 let users = load(LS_USERS, {});
 let editingAuthorId = null;
 let selectedPlan = "premium";
+let pendingPaymentPlan = null;
 let photoDraft = "";
 let authMode = "login";
 const supabase = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
@@ -69,6 +70,15 @@ function bindEvents() {
   $("menuButton").addEventListener("click", () => $("sidebar").classList.toggle("open"));
   document.querySelectorAll("[data-view]").forEach((button) => button.addEventListener("click", () => switchView(button.dataset.view)));
   document.querySelectorAll("[data-close]").forEach((button) => button.addEventListener("click", () => closeModal(button.dataset.close)));
+  document.querySelectorAll(".modal").forEach((modal) => {
+    modal.addEventListener("click", (event) => {
+      if (event.target === modal) closeModal(modal.id);
+    });
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    document.querySelectorAll(".modal:not(.hidden)").forEach((modal) => closeModal(modal.id));
+  });
   $("authButton").addEventListener("click", () => session ? logout() : openAuthModal("login"));
   $("landingLogin").addEventListener("click", () => openAuthModal("login"));
   $("landingRegister").addEventListener("click", () => openAuthModal("register"));
@@ -133,6 +143,11 @@ function login(event) {
   renderSession();
   renderAuthors();
   switchView("library");
+  if (pendingPaymentPlan) {
+    const plan = pendingPaymentPlan;
+    pendingPaymentPlan = null;
+    openPayment(plan);
+  }
   toast(users[email].denied ? "ქვითრის ხელახლა ატვირთვა" : "სესია წარმატებით გაიხსნა.");
 }
 
@@ -223,12 +238,13 @@ function openWork(authorId, workId) {
 }
 
 function openPayment(plan) {
+  selectedPlan = plan;
   if (!session) {
-    openModal("authModal");
+    pendingPaymentPlan = plan;
+    openAuthModal("login");
     toast("გთხოვთ, ჯერ გაიაროთ ავტორიზაცია.");
     return;
   }
-  selectedPlan = plan;
   $("payStatus").textContent = users[session.email]?.denied ? "ქვითრის ხელახლა ატვირთვა" : "";
   $("payForm").reset();
   openModal("payModal");
@@ -379,7 +395,11 @@ function saveAuthor(event) {
   renderAuthors();
 }
 
-function openModal(id) { $(id).classList.remove("hidden"); }
+function openModal(id) {
+  document.querySelectorAll(".modal").forEach((modal) => {
+    modal.classList.toggle("hidden", modal.id !== id);
+  });
+}
 function closeModal(id) { $(id).classList.add("hidden"); }
 function load(key, fallback) { return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)); }
 function save(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
